@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: final-api-with-disk
+    env: python
+    plan: free
+    buildCommand: "pip install -r requirements.txt"
+    startCommand: "gunicorn main:app"
+    disks:
+      - name: bin-db-disk
+        mountPath: /data
+        sizeGB: 1

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BIN Checker</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.6; padding: 20px; max-width: 600px; margin: auto; background-color: #f4f4f9; color: #333; }
+        h1 { text-align: center; }
+        #container { background: #fff; padding: 2rem; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        input { width: 100%; padding: 12px; margin-bottom: 12px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; font-size: 16px; }
+        button { width: 100%; padding: 12px; background-color: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; font-weight: bold; }
+        button:hover { background-color: #0056b3; }
+        pre { background-color: #eee; padding: 15px; border-radius: 4px; white-space: pre-wrap; word-wrap: break-word; font-size: 14px; }
+    </style>
+</head>
+<body>
+    <div id="container">
+        <h1>SQLite BIN Checker</h1>
+        <form id="bin-form">
+            <input type="text" id="bin-input" placeholder="Enter first 6-8 digits of a card number" required minlength="6" pattern="\d{6,8}">
+            <button type="submit">Check BIN</button>
+        </form>
+        <h2>Result:</h2>
+        <pre id="result-output">Awaiting input... The database must be uploaded to the service disk first.</pre>
+    </div>
+
+    <script>
+        document.getElementById('bin-form').addEventListener('submit', function(event) {
+            event.preventDefault();
+            const bin = document.getElementById('bin-input').value;
+            const resultOutput = document.getElementById('result-output');
+            resultOutput.textContent = 'Loading...';
+
+            // We use a relative path, so this works on both localhost and the live server
+            fetch(`/bina?bin=${bin}`)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    resultOutput.textContent = JSON.stringify(data, null, 2);
+                })
+                .catch(error => {
+                    resultOutput.textContent = `An error occurred: ${error}\n\nPlease check the BIN and try again.`;
+                });
+        });
+    </script>
+</body>
+</html>
